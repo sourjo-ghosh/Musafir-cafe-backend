@@ -1,15 +1,21 @@
 import type { Request, Response } from "express";
-import { registerUser } from "./user.service.js";
+import { loginUser, registerUser } from "./user.service.js";
+import ApiError from "../../utils/ApiError.js";
 
 export const register = async (req: Request, res: Response) => {
-  const {
-    first_name,
-    last_name,
-    email,
-    password,
-    phone_number,
-    address,
-  } = req.body;
+  const { first_name, last_name, email, password, phone_number, address } =
+    req.body;
+  if (
+    !first_name ||
+    !last_name ||
+    !email ||
+    !password ||
+    !phone_number ||
+    !address
+  ) {
+    throw new ApiError(400, "Missing required fields");
+  }
+
   const newUser = await registerUser(
     first_name,
     last_name,
@@ -18,14 +24,30 @@ export const register = async (req: Request, res: Response) => {
     phone_number,
     address,
   );
-  res.status(201).json({ success: true, data: newUser });
+  return res.status(201).json({ success: true, data: newUser });
 };
 
-// {
-//     "first_name": "Tanvir",
-//     "last_name": "Ahmed",
-//     "email": "tanvir.ahmed01@example.com",
-//     "password": "Password@123",
-//     "phone_number": "01711000001",
-//     "address": "House 12, Road 5, Dhanmondi, Dhaka"
-// }
+export const login = async (req: Request, res: Response) => {
+  const { email, password } = req.body || {};
+  if (!email || !password) {
+    throw new ApiError(400, "Missing required fields");
+  }
+  const user = await loginUser(email, password);
+  req.session.userId = user.user_id;
+  req.session.role = user.role;
+  return res.status(200).json({
+    success: true,
+    data: user,
+  });
+};
+
+
+export const logout = async (req: Request, res: Response)=>{
+  req.session.destroy((err)=>{
+    if(err){
+      return res.status(500).json({ success: false, message: "Logout failed" });
+    }
+    res.clearCookie('connect.sid')
+    res.status(200).json({ success: true, message: "Logged out successfully" });
+  })
+}

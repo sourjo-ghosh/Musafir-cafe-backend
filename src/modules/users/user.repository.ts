@@ -18,17 +18,9 @@ export const createUser = async (
 };
 
 export const getUserByEmail = async (email: string) => {
-  const result = await pool.query(`SELECT * FROM users WHERE email = $1`, [
-    email,
-  ]);
+  const result = await pool.query(
+    `SELECT email, password_hash FROM users WHERE email = $1`,
+    [email],
+  );
   return result.rows[0];
 };
-
-// {
-//     "first_name": "Tanvir",
-//     "last_name": "Ahmed",
-//     "email": "tanvir.ahmed01@example.com",
-//     "password": "Password@123",
-//     "phone_number": "01711000001",
-//     "address": "House 12, Road 5, Dhanmondi, Dhaka"
-// }
