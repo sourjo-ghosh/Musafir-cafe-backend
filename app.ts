@@ -1,6 +1,7 @@
 import express from 'express'
 import ErrorHandler from './src/middlewares/ErrorHandler.js'
 import userRouter from './src/modules/users/user.route.js'
+import menuRouter from './src/modules/menus/menu.route.js'
 import session from 'express-session'
 import connectPgSimple from 'connect-pg-simple'
 import pool from './src/config/db.js'
@@ -25,11 +26,8 @@ app.use(
 
 app.use(express.json())
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
-app.use("/api/auth", userRouter)
-
+app.use("/api/auth", userRouter);
+app.use("/api/admin", userRouter);
+app.use("/api/menus", menuRouter)
 app.use(ErrorHandler)
 export default app;

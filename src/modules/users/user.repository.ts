@@ -19,8 +19,16 @@ export const createUser = async (
 
 export const getUserByEmail = async (email: string) => {
   const result = await pool.query(
-    `SELECT email, password_hash FROM users WHERE email = $1`,
+    `SELECT user_id, role,email, password_hash FROM users WHERE email = $1`,
     [email],
   );
   return result.rows[0];
 };
+
+
+export const getAllUserRepo = async ()=>{
+  const results = await pool.query(
+    `SELECT first_name, last_name, email, role, phone_number, address, created_at FROM users`
+  )
+  return results.rows;
+}

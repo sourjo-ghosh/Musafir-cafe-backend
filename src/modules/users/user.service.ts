@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import ApiError from "../../utils/ApiError.js";
-import { createUser, getUserByEmail } from "./user.repository.js";
+import { createUser, getUserByEmail, getAllUserRepo } from "./user.repository.js";
+
 
 export const registerUser = async (
   first_name: string,
@@ -12,7 +13,7 @@ export const registerUser = async (
 ) => {
   const existingUser = await getUserByEmail(email);
   if (existingUser) {
-    throw new ApiError(400, "Email already registered");
+    throw new ApiError(400, "Email already registered, Please login or use a different email");
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -41,6 +42,11 @@ export const loginUser = async (
   if(!isPasswordMatch){
     throw new ApiError(401, "Invalid credentials");
   }
-  const {password_hash, ...withPassword} = user;
-  return withPassword;
+  const {password_hash, ...withoutPassword} = user;
+  return withoutPassword;
+}
+
+export const getAllUserService = async (): Promise<any[]>=>{
+  const data = await getAllUserRepo();
+  return data;
 }
