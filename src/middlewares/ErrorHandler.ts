@@ -10,13 +10,13 @@ const ErrorHandler= (
     if(err instanceof ApiError){
         return res.status(err.statusCode).json({
             success: false,
-            massage: err.message
+            message: err.message
         })
     }
     console.error(err)
     return res.status(500).json({
         success: false,
-        massage: 'Internal Server Error'
+        message: 'Internal Server Error'
     })
 }
 
