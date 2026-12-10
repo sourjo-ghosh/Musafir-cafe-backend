@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { loginUser, registerUser, getAllUserService } from "./user.service.js";
+import { loginUser, registerUser, getAllUserService, getCurrentUserService } from "./user.service.js";
 import ApiError from "../../utils/ApiError.js";
 
 export const register = async (req: Request, res:Response) => {
@@ -64,3 +64,15 @@ export const getAllUsers = async (req: Request, res:Response)=>{
   })
   
 }
+
+export const getCurrentUser = async (req: Request, res: Response)=>{
+  if(!req.session.userId){
+    return res.status(401).json({ user: null })
+  }
+  const user = await getCurrentUserService(req.session.userId)
+  if(!user){
+    return res.status(404).json({ user: null })
+  }
+  return res.status(200).json({ user })
+}
+

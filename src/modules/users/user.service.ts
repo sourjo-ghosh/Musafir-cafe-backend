@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import ApiError from "../../utils/ApiError.js";
-import { createUser, getUserByEmail, getAllUserRepo } from "./user.repository.js";
+import { createUser, getUserByEmail, getAllUserRepo, getCurrentUserRepo } from "./user.repository.js";
 
 
 export const registerUser = async (
@@ -48,5 +48,10 @@ export const loginUser = async (
 
 export const getAllUserService = async (): Promise<any[]>=>{
   const data = await getAllUserRepo();
+  return data;
+}
+
+export const getCurrentUserService = async (userId: number): Promise<any>=>{
+  const data = await getCurrentUserRepo(userId);
   return data;
 }

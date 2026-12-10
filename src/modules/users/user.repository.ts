@@ -32,3 +32,12 @@ export const getAllUserRepo = async ()=>{
   )
   return results.rows;
 }
+
+
+export const getCurrentUserRepo = async (userId: number)=>{
+  const result = await pool.query(`
+    SELECT user_id, first_name, last_name, email, role, phone_number, address, created_at FROM users WHERE user_id = $1`,
+    [userId]
+  );
+  return result.rows[0];
+}
